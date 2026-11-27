@@ -1,0 +1,153 @@
+@import "tailwindcss";
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: #F6F8FA;
+    color: #0F172A;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    touch-action: manipulation;
+  }
+
+  h1, h2, h3 {
+    letter-spacing: -0.015em;
+  }
+
+  table {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* ========================================================
+   ANIMATION HALO & ĐƯỜNG DẪN HỘI TRƯỜNG Z176
+   Chu kỳ 1.2s, chỉ dùng opacity/transform theo spec Z176
+   ======================================================== */
+@keyframes hallHaloPulse {
+  0% {
+    opacity: 0.25;
+    transform-origin: center;
+  }
+  50% {
+    opacity: 1;
+    stroke-width: 3.5px;
+  }
+  100% {
+    opacity: 0.25;
+    transform-origin: center;
+  }
+}
+
+.hall-halo-pulse {
+  animation: hallHaloPulse 1.2s ease-in-out infinite;
+}
+
+/* Nét đứt chạy chậm 1s linear infinite */
+@keyframes dashMove {
+  from {
+    stroke-dashoffset: 28;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.animated-hall-path {
+  animation: dashMove 1.2s linear infinite;
+}
+
+/* Tôn trọng người dùng bật prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  .hall-halo-pulse {
+    animation: none !important;
+    opacity: 1 !important;
+    stroke-width: 3px !important;
+  }
+
+  .animated-hall-path {
+    animation: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+}
+
+/* ========================================================
+   SƠ ĐỒ RÚT GỌN MOBILE: đường chỉ dẫn chảy, mũi tên nhấp nhẹ, hiện dần
+   Chỉ dùng transform/opacity (GPU), tắt hết khi prefers-reduced-motion
+   ======================================================== */
+@keyframes aisleFlow {
+  from { transform: translateY(0); }
+  to { transform: translateY(-16px); }
+}
+.aisle-flow { animation: aisleFlow 0.8s linear infinite; }
+
+@keyframes arrowNudgeL {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(-3px); }
+}
+@keyframes arrowNudgeR {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(3px); }
+}
+.arrow-nudge-l { animation: arrowNudgeL 1s ease-in-out infinite; }
+.arrow-nudge-r { animation: arrowNudgeR 1s ease-in-out infinite; }
+@keyframes arrowNudgeD { 0%,100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
+.arrow-nudge-d { animation: arrowNudgeD 1s ease-in-out infinite; }
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+.fade-in-up {
+  animation: fadeInUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: var(--stagger-delay, 0ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aisle-flow, .arrow-nudge-l, .arrow-nudge-r, .arrow-nudge-d, .fade-in-up { animation: none !important; }
+}
+/* Hướng dẫn bằng hình: chỉ transform/opacity/clip, tắt khi prefers-reduced-motion */
+@keyframes gdScan { 0%,100% { transform: translateY(0); } 50% { transform: translateY(40px); } }
+.gd-scan { animation: gdScan 1.6s ease-in-out infinite; }
+@keyframes gdScan2 { 0%,100% { transform: translateY(0); } 50% { transform: translateY(20px); } }
+.gd-scan2 { animation: gdScan2 1.2s ease-in-out infinite; }
+@keyframes gdType { from { width: 0; } to { width: 60px; } }
+.gd-type { animation: gdType 1.6s steps(5) 0.3s both; }
+@keyframes gdCaret { 50% { opacity: 0; } }
+.gd-caret { animation: gdCaret 0.8s step-end infinite; }
+@keyframes gdPop { 0%,60% { transform: none; } 75% { transform: scale(0.94); } 100% { transform: none; } }
+.gd-pop { transform-box: fill-box; transform-origin: center; animation: gdPop 2.4s ease-in-out infinite; }
+@keyframes gdDash { to { stroke-dashoffset: -20; } }
+.gd-path { animation: gdDash 0.8s linear infinite; }
+@keyframes gdPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.5); } }
+.gd-pulse { transform-box: fill-box; transform-origin: center; animation: gdPulse 1.2s ease-in-out infinite; }
+@keyframes gdPop2 { 0%,45% { transform: scale(0); opacity: 0; } 65% { transform: scale(1.2); opacity: 1; } 80%,100% { transform: scale(1); opacity: 1; } }
+.gd-pop2 { transform-box: fill-box; transform-origin: center; animation: gdPop2 2.4s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .gd-scan, .gd-scan2, .gd-type, .gd-caret, .gd-pop, .gd-path, .gd-pulse, .gd-pop2 { animation: none !important; }
+}
+
+/* Lenis (cuộn mượt): khuyến nghị của thư viện */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+/* Các khối của trang quản lý hiện dần từ trên xuống (tổng tối đa ~2s) */
+.reveal-stack > * > * { animation: fadeInUp 0.9s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+.reveal-stack > * > :nth-child(2) { animation-delay: 250ms; }
+.reveal-stack > * > :nth-child(3) { animation-delay: 500ms; }
+.reveal-stack > * > :nth-child(4) { animation-delay: 750ms; }
+.reveal-stack > * > :nth-child(5) { animation-delay: 1000ms; }
+.reveal-stack > * > :nth-child(6) { animation-delay: 1250ms; }
+.reveal-stack > * > :nth-child(7) { animation-delay: 1500ms; }
+.reveal-stack > * > :nth-child(8) { animation-delay: 1750ms; }
+.reveal-stack > * > :nth-child(n+9) { animation-delay: 2000ms; }
+@media (prefers-reduced-motion: reduce) {
+  .reveal-stack > * > * { animation: none !important; }
+}
+/* Popup đang mở: Lenis bỏ qua lớp phủ (data-lenis-prevent) và trang nền bị khóa cuộn */
+[data-lenis-prevent] { overscroll-behavior: contain; }
+body:has([data-lenis-prevent]) { overflow: hidden; }
